@@ -4,11 +4,11 @@ A small, dependency-free Python tool that reads OpenSSH auth logs and flags like
 
 ## Detections
 
-| Rule | Severity | Trigger |
-|---|---|---|
-| `brute-force` | HIGH | 5+ failed logins from one IP within 5 minutes |
-| `password-spray` | HIGH | 4+ usernames failed from one IP within 5 minutes |
-| `success-after-bruteforce` | CRITICAL | A successful login right after a brute-force burst |
+| Rule | Severity | MITRE ATT&CK | Trigger |
+|---|---|---|---|
+| `brute-force` | HIGH | T1110.001 Password Guessing | 5+ failed logins from one IP within 5 minutes |
+| `password-spray` | HIGH | T1110.003 Password Spraying | 4+ usernames failed from one IP within 5 minutes |
+| `success-after-bruteforce` | CRITICAL | T1078 Valid Accounts | A successful login right after a brute-force burst |
 
 ## Quick start
 
@@ -21,6 +21,32 @@ python -m logsentry /var/log/auth.log --threshold 10 --window 2 --json
 
 Exit code is `1` when alerts are found, so it works in scripts and cron jobs.
 
+### Read from the systemd journal
+
+On systems without `/var/log/auth.log`, read SSH entries straight from journald:
+
+```bash
+python -m logsentry --journalctl --since "1 hour ago"
+python -m logsentry --journalctl --journal-unit sshd --since "2026-12-22"
+```
+
+Both the `ssh` (Debian/Ubuntu) and `sshd` units are queried by default; use
+`--journal-unit` to narrow it down. A logfile of `-` reads from stdin instead,
+so `journalctl -u ssh | python -m logsentry -` also works.
+
+### Allowlist trusted sources
+
+Your own admin IP or office range should never page you. Allowlisted sources
+are ignored completely — their failures don't count toward any alert:
+
+```bash
+python -m logsentry /var/log/auth.log --allow 192.0.2.10 --allow 10.0.0.0/24
+python -m logsentry --journalctl --allowlist-file trusted.txt
+```
+
+`--allow` takes a single IP or a CIDR range and can be repeated.
+`--allowlist-file` reads one IP/CIDR per line (`#` comments allowed).
+
 ## Tests
 
 ```bash
@@ -30,6 +56,23 @@ python -m unittest
 ## Design notes
 
 - Usernames are attacker-controlled, so the parser anchors the source IP to the end of the line to resist log injection. A test covers this.
+
+  For example, an attacker can choose a username that contains a fake
+  source address:
+
+  ```
+  Dec 22 10:00:01 server sshd[1234]: Failed password for invalid user root from 198.51.100.23 from 203.0.113.45 port 51234 ssh2
+  ```
+
+  A parser that takes the first `from <IP>` it sees would blame
+  `198.51.100.23` — an address the attacker picked. LogSentry anchors
+  the source IP to the end of the line instead, so this attempt is
+  correctly attributed to the real source, `203.0.113.45`, and counted
+  toward that IP's brute-force / password-spray totals.
+
+  *Why it matters: if an alert blames the wrong IP, you investigate (or
+  block) an innocent address while the real attacker keeps trying.*
+
 - A sliding window keeps only recent failures for each IP.
 
 ## Limitations
@@ -41,8 +84,8 @@ python -m unittest
 
 ## Roadmap
 
-- [ ] `journalctl` input
-- [ ] Allowlist for trusted IPs
-- [ ] MITRE ATT&CK technique IDs in alerts
+- [x] `journalctl` input
+- [x] Allowlist for trusted IPs
+- [x] MITRE ATT&CK technique IDs in alerts
 
 Use only on logs you are authorised to analyse.
