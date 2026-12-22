@@ -89,3 +89,12 @@ python -m unittest
 - [x] MITRE ATT&CK technique IDs in alerts
 
 Use only on logs you are authorised to analyse.
+
+## Who this is for
+
+- Anyone running an SSH server who wants a quick, dependency-free way to spot brute-force and password-spraying attempts in their auth logs
+- Students learning log analysis and detection engineering
+
+## Related projects
+
+More security tools by the same author: [VulnLens](https://github.com/Krishi-dev02/vulnlens) (web vulnerability scanner), [AetherSOC](https://github.com/Krishi-dev02/AetherSOC) (local AI SOC), [SilverTongue](https://github.com/Krishi-dev02/Silvertongue) (LLM security lab).
