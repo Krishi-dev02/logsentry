@@ -98,3 +98,7 @@ Use only on logs you are authorised to analyse.
 ## Related projects
 
 More security tools by the same author: [VulnLens](https://github.com/Krishi-dev02/vulnlens) (web vulnerability scanner), [AetherSOC](https://github.com/Krishi-dev02/AetherSOC) (local AI SOC), [SilverTongue](https://github.com/Krishi-dev02/Silvertongue) (LLM security lab).
+
+## Educational use
+
+A learning project for understanding SSH attack patterns in auth logs. Use it on logs from systems you own or are authorized to monitor.
