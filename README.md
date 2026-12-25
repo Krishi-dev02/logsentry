@@ -102,3 +102,10 @@ More security tools by the same author: [VulnLens](https://github.com/Krishi-dev
 ## Educational use
 
 A learning project for understanding SSH attack patterns in auth logs. Use it on logs from systems you own or are authorized to monitor.
+
+## Tuning tips
+
+- **Noisy server?** Raise `--threshold` (for example `--threshold 10`) or shorten `--window` so only fast bursts alert; lower them on a quiet home server to catch slow guessing earlier.
+- **Your own logins alerting?** Add your admin IP or office range with `--allow` / `--allowlist-file` instead of raising thresholds for everyone.
+- **Scripting it?** Add `--json` for machine-readable alerts (each with its MITRE ATT&CK technique ID) and rely on exit code `1` when alerts are found, for example in a cron job that mails you only on findings.
+- **No auth.log?** Use `--journalctl --since "1 hour ago"` for a quick look at the last hour of SSH activity.
